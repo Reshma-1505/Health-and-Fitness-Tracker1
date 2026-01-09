@@ -1,0 +1,402 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Fitness Tracker - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+    <div class="container">
+        <h1>Health & Fitness Tracker</h1>
+        <div class="form-container">
+            <div id="login-form">
+                <h2>Login</h2>
+                <input type="text" id="login-username" placeholder="Username" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button onclick="login()">Login</button>
+                <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+            </div>
+            <div id="register-form" style="display: none;">
+                <h2>Register</h2>
+                <input type="text" id="register-name" placeholder="Full Name" required>
+                <input type="text" id="register-username" placeholder="Username" required>
+                <input type="password" id="register-password" placeholder="Password" required>
+                <button onclick="register()">Register</button>
+                <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Health & Fitness Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+    <header>
+        <h1>Health & Fitness Tracker</h1>
+        <button onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div id="dashboard">
+            <h2 id="welcome-message"></h2>
+            <p id="user-info"></p>
+            <div class="card">
+                <h3>Daily Activity Input</h3>
+                <label>Sleep Duration (hours): <input type="number" id="sleep" min="0" max="24" step="0.1"></label>
+                <label>Water Intake (liters): <input type="number" id="water" min="0" max="10" step="0.1"></label>
+                <label>Running Distance (km): <input type="number" id="running" min="0" max="50" step="0.1"></label>
+                <label>Exercise Duration (minutes): <input type="number" id="exercise" min="0" max="300"></label>
+                <button onclick="saveData()">Save Daily Metrics</button>
+            </div>
+            <div class="card" id="summary" style="display: none;">
+                <h3>Health Summary</h3>
+                <p id="summary-text"></p>
+            </div>
+        </div>
+        <div id="reports" style="display: none;">
+            <h2>Reports</h2>
+            <button onclick="showWeekly()">Weekly Report</button>
+            <button onclick="showMonthly()">Monthly Report</button>
+            <canvas id="chart"></canvas>
+        </div>
+        <nav>
+            <button onclick="showDashboard()">Dashboard</button>
+            <button onclick="showReports()">Reports</button>
+        </nav>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Background for Login/Registration Page */
+.login-page {
+    background: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Background for Dashboard/Reports Page */
+.dashboard-page {
+    background: url('https://images.unsplash.com/photo-1506629905607-0b5b1b5b5b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+}
+
+header {
+    background: #4CAF50;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+header button {
+    float: right;
+    background: #f44336;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.card {
+    background: #f9f9f9;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+label {
+    display: block;
+    margin: 10px 0;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+nav {
+    margin-top: 20px;
+}
+
+#reports {
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 10px;
+    }
+}
+
+
+// Utility: Get users from localStorage
+function getUsers() {
+    return JSON.parse(localStorage.getItem('users')) || [];
+}
+
+// Utility: Save users to localStorage
+function saveUsers(users) {
+    localStorage.setItem('users', JSON.stringify(users));
+}
+
+// Utility: Get logged-in user
+function getLoggedInUser() {
+    return localStorage.getItem('loggedInUser');
+}
+
+// Utility: Get history for user
+function getHistory(username) {
+    return JSON.parse(localStorage.getItem(`history_${username}`)) || [];
+}
+
+// Utility: Save history for user
+function saveHistory(username, history) {
+    localStorage.setItem(`history_${username}`, JSON.stringify(history));
+}
+
+// Registration
+function register() {
+    const name = document.getElementById('register-name').value;
+    const username = document.getElementById('register-username').value;
+    const password = document.getElementById('register-password').value;
+    if (!name || !username || !password) {
+        alert('Please fill all fields.');
+        return;
+    }
+    const users = getUsers();
+    if (users.find(u => u.username === username)) {
+        alert('Username already exists.');
+        return;
+    }
+    users.push({ name, username, password, registrationDate: new Date().toISOString().split('T')[0] });
+    saveUsers(users);
+    alert('Registration successful! Please login.');
+    showLogin();
+}
+
+// Login
+function login() {
+    const username = document.getElementById('login-username').value;
+    const password = document.getElementById('login-password').value;
+    const users = getUsers();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) {
+        localStorage.setItem('loggedInUser', username);
+        window.location.href = 'dashboard.html';
+    } else {
+        alert('Invalid credentials.');
+    }
+}
+
+// Toggle forms
+function showRegister() {
+    document.getElementById('login-form').style.display = 'none';
+    document.getElementById('register-form').style.display = 'block';
+}
+
+function showLogin() {
+    document.getElementById('register-form').style.display = 'none';
+    document.getElementById('login-form').style.display = 'block';
+}
+
+// Dashboard logic (runs on dashboard.html load)
+if (window.location.pathname.includes('dashboard.html')) {
+    const user = getLoggedInUser();
+    if (!user) {
+        window.location.href = 'index.html';
+    } else {
+        const users = getUsers();
+        const userData = users.find(u => u.username === user);
+        document.getElementById('welcome-message').textContent = `Welcome to your personalized fitness tracker, ${userData.name}!`;
+        document.getElementById('user-info').textContent = `Name: ${userData.name} | Registered: ${userData.registrationDate}`;
+    }
+}
+
+// Save daily data
+function saveData() {
+    const sleep = parseFloat(document.getElementById('sleep').value);
+    const water = parseFloat(document.getElementById('water').value);
+    const running = parseFloat(document.getElementById('running').value);
+    const exercise = parseFloat(document.getElementById('exercise').value);
+
+    // Validations
+    if (sleep < 0 || sleep > 24 || isNaN(sleep)) { alert('Sleep must be 0-24 hours.'); return; }
+    if (water < 0 || water > 10 || isNaN(water)) { alert('Water must be 0-10 liters.'); return; }
+    if (running < 0 || running > 50 || isNaN(running)) { alert('Running must be 0-50 km.'); return; }
+    if (exercise < 0 || exercise > 300 || isNaN(exercise)) { alert('Exercise must be 0-300 minutes.'); return; }
+
+    // Calculations
+    const sleepStatus = sleep >= 7 ? 'Good' : 'Poor';
+    const hydration = water >= 2 ? 'Good' : 'Poor';
+    const calories = (running * 100) + (exercise * 10);
+    const summary = `Sleep: ${sleepStatus}, Hydration: ${hydration}, Calories Burned: ${calories.toFixed(0)} kcal. Keep it up!`;
+
+    // Save to history
+    const user = getLoggedInUser();
+    const history = getHistory(user);
+    const today = new Date().toISOString().split('T')[0];
+    history.push({ date: today, sleep, water, running, exercise });
+    saveHistory(user, history);
+
+    // Show summary
+    document.getElementById('summary-text').textContent = summary;
+    document.getElementById('summary').style.display = 'block';
+    alert('Data saved successfully!');
+}
+
+// Show/Hide sections
+function showDashboard() {
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('reports').style.display = 'none';
+}
+
+function showReports() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('reports').style.display = 'block';
+    showWeekly(); // Default to weekly
+}
+
+// Generate chart
+function generateChart(data, labels) {
+    const ctx = document.getElementById('chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Sleep (hrs)',
+                data: data.sleep,
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Water (L)',
+                data: data.water,
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Running (km)',
+                data: data.running,
+                backgroundColor: 'rgba(255, 206, 86, 0.2)',
+                borderColor: 'rgba(255, 206, 86, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Exercise (mins)',
+                data: data.exercise,
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+// Weekly report
+function showWeekly() {
+    const user = getLoggedInUser();
+    const history = getHistory(user);
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const filtered = history.filter(h => new Date(h.date) >= weekAgo);
+    const data = { sleep: [], water: [], running: [], exercise: [] };
+    const labels = [];
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        labels.push(date);
+        const entry = filtered.find(h => h.date === date) || { sleep: 0, water: 0, running: 0, exercise: 0 };
+        data.sleep.push(entry.sleep);
+        data.water.push(entry.water);
+        data.running.push(entry.running);
+        data.exercise.push(entry.exercise);
+    }
+    generateChart(data, labels);
+}
+
+// Monthly report (similar to weekly, but 30 days)
+function showMonthly() {
+    const user = getLoggedInUser();
+    const history = getHistory(user);
+    const now = new Date();
+    const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const filtered = history.filter(h => new Date(h.date) >= monthAgo);
+    const data = { sleep: [], water: [], running: [], exercise: [] };
+    const labels = [];
+    for (let i = 29; i >= 0; i--) {
+        const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        labels.push(date);
+        const entry = filtered.find(h => h.date === date) || { sleep: 0, water: 0, running: 0, exercise: 0 };
+        data.sleep.push(entry.sleep);
+        data.water.push(entry.water);
+        data.running.push(entry.running);
+        data.exercise.push(entry.exercise);
+    }
+    generateChart(data, labels);
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem('loggedInUser');
+    window.location.href = 'index.html';
+}
+
+
+
